@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dip n Dip – Expiry Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D32030; --red-deep:#B01926; --white:#fff; --ink:#2A1215; --muted:#7A5559;
+  --card:#fff; --soft:#FCEDEE; --line:#F2CFD2;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--card:#2A1215;--ink:#FFF3F3;--muted:#E3B9BD;--soft:#3A1A1E;--line:#5A2a30}
+}
+:root[data-theme="dark"]{--card:#2A1215;--ink:#FFF3F3;--muted:#E3B9BD;--soft:#3A1A1E;--line:#5A2a30}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+.logo{direction:ltr;font-family:'Quicksand','Nunito',system-ui,sans-serif;font-weight:700;font-size:clamp(44px,12vw,64px);letter-spacing:-1px;color:var(--white);margin:6px 0 4px;line-height:1}
+.logo sup{font-size:.22em;border:2px solid #fff;border-radius:50%;padding:0 .3em;margin-inline-start:6px;vertical-align:top;position:relative;top:.2em}
+.sub{color:#fff;opacity:.92;font-weight:500;margin:0 0 22px;font-size:17px}
+.card{background:var(--card);width:100%;max-width:440px;border-radius:28px;padding:24px 20px 22px;box-shadow:0 14px 34px rgba(90,0,10,.28)}
+label,.lbl{display:block;font-weight:700;margin:0 0 8px;font-size:16px}
+input[type=date]{width:100%;font:inherit;font-weight:700;font-size:20px;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--soft);color:var(--ink);direction:ltr;text-align:center}
+input[type=date]:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}
+.seg label{margin:0;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;border:2px solid var(--line);background:var(--soft);font-weight:700;transition:background .15s,color .15s,border-color .15s}
+.seg small{font-weight:500;color:var(--muted);font-size:14px}
+.seg input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.seg input:checked+span small{color:#fff;opacity:.9}
+.field{margin:0 0 18px}
+button.go{width:100%;font:inherit;font-weight:900;font-size:19px;color:#fff;background:var(--red);border:0;border-radius:999px;padding:15px;cursor:pointer;transition:background .15s,transform .1s}
+button.go:hover{background:var(--red-deep)} button.go:active{transform:scale(.98)}
+.res{margin-top:20px;border-radius:22px;background:var(--red);color:#fff;padding:20px 16px;text-align:center}
+.res[hidden]{display:none}
+.res .k{font-size:15px;opacity:.9;margin:0}
+.res .date{font-size:clamp(30px,9vw,40px);font-weight:900;line-height:1.3;margin:4px 0 2px}
+.res .num{direction:ltr;font-family:'Quicksand','Cairo',sans-serif;font-weight:700;font-size:20px;opacity:.95}
+.res hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.res .rem{font-weight:700;font-size:17px;margin:0}
+.note{margin:14px 4px 0;color:var(--muted);font-size:14px;line-height:1.7;text-align:center}
+.err{color:var(--red);font-weight:700;text-align:center;margin:12px 0 0;min-height:1em}
+.foot{margin-top:22px;text-align:center;color:#fff;line-height:1.7;font-size:13px}
+.foot p{margin:0}
+.foot .tm{opacity:.95}
+.foot .row{direction:ltr;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:4px}
+.foot .made{font-size:13px}
+.foot .tel{display:inline-block;direction:ltr;color:#fff;font-family:'Quicksand','Cairo',sans-serif;font-weight:700;font-size:13px;text-decoration:none;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:0 10px}
+.foot .tel:hover{background:#fff;color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="logo">dipndip<sup>R</sup></div>
+<p class="sub">Calculate Expiry For Syrup & Puree</p>
+
+<main class="card">
+  <div class="field">
+    <span class="lbl">Type</span>
+    <div class="seg" role="radiogroup" aria-label="Product type">
+      <label><input type="radio" name="t" value="90" checked><span>Syrup<small>90 Day</small></span></label>
+      <label><input type="radio" name="t" value="45"><span>Puree<small>45 Day</small></span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label for="d">Opening Date</label>
+    <input type="date" id="d">
+  </div>
+  <button class="go" id="go" type="button">Calculate Expiry Date</button>
+  <p class="err" id="err" role="alert"></p>
+
+  <section class="res" id="res" hidden aria-live="polite">
+    <p class="k" id="kind"></p>
+    <p class="date" id="out"></p>
+    <p class="num" id="num"></p>
+    <hr>
+    <p class="rem" id="rem"></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="tm">Training Manager: <strong>Mr. Ahmed Hany</strong></p>
+  <div class="row">
+    <span class="made">Made by <strong>Youssef Ashraf</strong></span>
+    <a class="tel" href="tel:+201011718887">01011718887</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var W=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var $=function(i){return document.getElementById(i)};
+  function pad(n){return n<10?'0'+n:''+n}
+  function todayStr(){var t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+  function utc(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])}
+  $('d').value=todayStr();
+
+  function calc(){
+    var v=$('d').value, err=$('err'), res=$('res');
+    err.textContent='';
+    if(!v){res.hidden=true;err.textContent='Please pick the opening date first.';return}
+    var days=+document.querySelector('input[name=t]:checked').value;
+    var DAY=86400000;
+    // Opening day = day 1  =>  expiry = opening date + (duration - 1) days
+    var exp=new Date(utc(v)+(days-1)*DAY);
+    var y=exp.getUTCFullYear(),m=exp.getUTCMonth(),d=exp.getUTCDate();
+    $('kind').textContent=(days===90?'Syrup':'Puree')+' expires on';
+    $('out').textContent=W[exp.getUTCDay()]+', '+d+' '+M[m]+' '+y;
+    $('num').textContent=pad(d)+' / '+pad(m+1)+' / '+y;
+    var left=Math.round((exp.getTime()-utc(todayStr()))/DAY);
+    $('rem').textContent= left>1?left+' days left':left===1?'1 day left':left===0?'Expires today':'Expired '+(-left)+(left===-1?' day ago':' days ago');
+    res.hidden=false;
+  }
+  $('go').addEventListener('click',calc);
+})();
+</script>
+</body>
+</html>
